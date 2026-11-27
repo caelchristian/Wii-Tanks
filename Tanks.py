@@ -56,7 +56,7 @@ class PlayerTank(arcade.Sprite):
             turret_image (str): Image path for the tank turret
             scale (int, optional): Sprite scale factor. Defaults to 1.
         """
-        super().__init__(tank_image, scale, hit_box_algorithm="Simple")
+        super().__init__(tank_image, scale)
         self.turret = arcade.Sprite(turret_image, scale)
         self.exploded = arcade.Sprite(EXPLODED_TANK_IMAGE, scale)
         self.target_x = 0
@@ -68,7 +68,7 @@ class PlayerTank(arcade.Sprite):
         self.track_cooldown = PLAYER_TRACK_COOLDOWN
         self.mine_cooldown = PLAYER_MINE_COOLDOWN
 
-    def update(self):
+    def update(self, delta_time=1 / 60):
         """
         Updates the Player Tank sprite 
         """
@@ -96,7 +96,7 @@ class EnemyTank(arcade.Sprite):
             cooldown (str): The cooldown for how often the tank can shoot
             scale (int, optional): Sprite scale factor. Defaults to 1.
         """
-        super().__init__(tank_image + "1.png", scale, hit_box_algorithm="Simple")
+        super().__init__(tank_image + "1.png", scale)
         self.texture_list = [arcade.load_texture(f"{tank_image}{i}.png") for i in range(4)]
         self.turret = arcade.Sprite(ENEMY_TANK_BARREL, scale)
         self.exploded = arcade.Sprite(EXPLODED_TANK_IMAGE, scale)
@@ -115,7 +115,7 @@ class EnemyTank(arcade.Sprite):
             self.reaction_time = ENEMY_REACTION_TIME
         self.direction = 0
 
-    def update(self):
+    def update(self, delta_time=1 / 60):
         """ Update the enemy tank
         """
         
@@ -228,13 +228,13 @@ class Explosion(arcade.Sprite):
         Args:
             texture_list: List of textures for the explosion animation
         """
-        super().__init__()
+        super().__init__(texture_list[0])
 
         # Start at the first frame of the animation
         self.current_texture = 0
         self.textures = texture_list
 
-    def update(self):
+    def update(self, delta_time=1 / 60):
         """ Updates the explosion sprite
         """
         # Move to the next frame of the animation. Remove the sprite once animation finishes
@@ -255,10 +255,10 @@ class Bullet(arcade.Sprite):
             bullet_image (str): Image path for the bullet
             scale (int, optional): Sprite scale factor. Defaults to 1.
         """
-        super().__init__(bullet_image, scale, hit_box_algorithm=None)
+        super().__init__(bullet_image, scale)
         self.num_ricochets = 0
 
-    def update(self):
+    def update(self, delta_time=1 / 60):
         """ Updates the Bullet sprite
         """
         # Remove the bullet sprite if it has bounced too many times

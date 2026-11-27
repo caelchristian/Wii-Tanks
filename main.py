@@ -66,7 +66,8 @@ class TankGame(arcade.Window):
         self.direction = 0
 
         # Load the explosions from the sprite sheet
-        self.explosion_texture_list = arcade.load_spritesheet(file_name="assets/explosions_sheet.png", sprite_width=130, sprite_height=130, columns=5, count=5)
+        explosion_sheet = arcade.load_spritesheet("assets/explosions_sheet.png")
+        self.explosion_texture_list = explosion_sheet.get_texture_grid((130, 130), columns=5, count=5)
         self.player_texture_list = [arcade.load_texture(f"assets/tankBody_blue{i}.png") for i in range(4)]
 
         self.total_moves = 0
@@ -126,7 +127,11 @@ class TankGame(arcade.Window):
                         "Medium Enemies" : {"use_spatial_hash": True},
                         "Hard Enemies" : {"use_spatial_hash": True}}
         
-        tile_map = arcade.load_tilemap(f"maps/level{self.level_num}.tmx", layer_options=layer_options, hit_box_algorithm="None")
+        tile_map = arcade.load_tilemap(
+            f"maps/level{self.level_num}.tmx",
+            layer_options=layer_options,
+            hit_box_algorithm=arcade.hitbox.algo_bounding_box,
+        )
 
         # Load data from tilemap layers
         self.obstacle_list = tile_map.sprite_lists["Obstacles"]
@@ -167,7 +172,7 @@ class TankGame(arcade.Window):
         self.physics_engine.add_sprite(self.player_sprite,
                                        mass=1.0,
                                        friction=1.0,
-                                       moment=arcade.PymunkPhysicsEngine.MOMENT_INF,
+                                       moment_of_inertia=arcade.PymunkPhysicsEngine.MOMENT_INF,
                                        collision_type="player")
 
         self.physics_engine.add_sprite_list(self.obstacle_list,
@@ -208,7 +213,7 @@ class TankGame(arcade.Window):
             self.physics_engine.add_sprite(enemy,
                                        mass=1.0,
                                        friction=1.0,
-                                       moment=arcade.PymunkPhysicsEngine.MOMENT_INF,
+                                       moment_of_inertia=arcade.PymunkPhysicsEngine.MOMENT_INF,
                                        collision_type="player")
         
         self.load_sounds()
@@ -218,7 +223,7 @@ class TankGame(arcade.Window):
         Render the screen.
         """
         # Clear the frame to prepare for drawing sprites
-        arcade.start_render()
+        self.clear()
 
         if not self.game_over and not self.round_over:
             # Draw all sprite lists
@@ -233,12 +238,12 @@ class TankGame(arcade.Window):
             self.explodables_list.draw()
             self.breakable_obstacle_list.draw()
             self.explosions_list.draw()
-            self.crosshair_sprite.draw()
+            arcade.draw_sprite(self.crosshair_sprite)
             
             # Draw the scoreboard
             arcade.draw_text(text=f"Enemy Tanks Destroyed: {self.tanks_destroyed}", 
-                        start_x=0, 
-                        start_y=800,
+                        x=0,
+                        y=800,
                         font_size=24,
                         font_name="Kenney Mini Square",
                         width=Tanks.SCREEN_WIDTH,
@@ -246,8 +251,8 @@ class TankGame(arcade.Window):
             # Display round won during transition time
             if self.end_level_time < Tanks.END_LEVEL_TIME and not self.round_lost and not self.round_over:
                 arcade.draw_text(text=f"Mission Cleared!", 
-                                start_x=0, 
-                                start_y=400,
+                                x=0,
+                                y=400,
                                 font_size=48,
                                 font_name="Kenney Mini Square",
                                 color=arcade.color.BLACK,
@@ -257,8 +262,8 @@ class TankGame(arcade.Window):
         # if they finish game (win or lose) display results
         elif self.game_over:
             arcade.draw_text(text=f"Results:\n",
-                            start_x=0, 
-                            start_y=600,
+                            x=0,
+                            y=600,
                             font_size=58,
                             font_name="Kenney Mini Square",
                             color=arcade.color.BLACK,
@@ -267,8 +272,9 @@ class TankGame(arcade.Window):
                             )
             arcade.draw_text(text=f"Tanks destroyed: {self.tanks_destroyed}\n" +
                              f"Levels cleared: {self.level_num-1}/{self.level_num_max}",
-                            start_x=0, 
-                            start_y=500,
+                            x=0,
+                            y=500,
+                            multiline=True,
                             font_size=42,
                             font_name="Kenney Mini Square",
                             color=arcade.color.BLACK,
@@ -276,8 +282,8 @@ class TankGame(arcade.Window):
                             align="center",
                             )
             arcade.draw_text(text=f"Press the escape key to exit.",
-                start_x=0, 
-                start_y=100,
+                x=0,
+                y=100,
                 font_size=32,
                 font_name="Kenney Mini Square",
                 color=arcade.color.BLACK,
@@ -287,8 +293,8 @@ class TankGame(arcade.Window):
             # Winning Screen
             if not self.game_lost:
                 arcade.draw_text(text=f"You won the game!", 
-                            start_x=0, 
-                            start_y=700,
+                            x=0,
+                            y=700,
                             font_size=48,
                             font_name="Kenney Mini Square",
                             color=arcade.color.BLACK,
@@ -299,8 +305,8 @@ class TankGame(arcade.Window):
         elif self.round_over:
             # display next level numbers, num of enemy tanks, and lives remaining
             arcade.draw_text(text=f"Mission {self.level_num}", 
-                            start_x=0, 
-                            start_y=700,
+                            x=0,
+                            y=700,
                             font_size=48,
                             font_name="Kenney Mini Square",
                             color=arcade.color.BLACK,
@@ -308,8 +314,8 @@ class TankGame(arcade.Window):
                             align="center"
                             )
             arcade.draw_text(text=f"Tanks destroyed: {self.tanks_destroyed}",
-                            start_x=0, 
-                            start_y=500,
+                            x=0,
+                            y=500,
                             font_size=42,
                             font_name="Kenney Mini Square",
                             color=arcade.color.BLACK,
@@ -317,26 +323,26 @@ class TankGame(arcade.Window):
                             align="center",
                             )
             arcade.draw_text(text=f" x {self.player_lives}", 
-                        start_x=40, 
-                        start_y=230,
+                        x=40,
+                        y=230,
                         font_size=48,
                         font_name="Kenney Mini Square",
                         color=arcade.color.BLACK,
                         width=Tanks.SCREEN_WIDTH,
                         align="center")
             arcade.draw_text(text=f"Press enter to continue.", 
-                        start_x=40, 
-                        start_y=50,
+                        x=40,
+                        y=50,
                         font_size=48,
                         font_name="Kenney Mini Square",
                         color=arcade.color.BLACK,
                         width=Tanks.SCREEN_WIDTH,
                         align="center")
-            arcade.draw_texture_rectangle(center_x=500, center_y=250, width=100, height=50 ,texture=self.tank_icon)
+            arcade.draw_texture_rect(self.tank_icon, arcade.XYWH(500, 250, 100, 50))
             if self.level_num == self.level_num_max:
                 arcade.draw_text(text="Final level!", 
-                        start_x=0, 
-                        start_y=400,
+                        x=0,
+                        y=400,
                         font_size=48,
                         font_name="Kenney Mini Square",
                         color=arcade.color.BLACK,
@@ -711,7 +717,7 @@ class TankGame(arcade.Window):
                                             mass = 0.5,
                                             damping = 1,
                                             collision_type = "bullet",
-                                            moment=arcade.PymunkPhysicsEngine.MOMENT_INF,
+                                            moment_of_inertia=arcade.PymunkPhysicsEngine.MOMENT_INF,
                                             elasticity = 1.0)
         self.physics_engine.apply_force(bullet, (0, Tanks.BULLET_MOVE_FORCE))
         self.bullet_list.append(bullet)
